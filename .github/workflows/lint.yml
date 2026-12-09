@@ -1,0 +1,27 @@
+name: Lint
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared:
+    name: Shared
+    # Permissions required by the reusable workflow (a called workflow can
+    # only use what its caller job grants):
+    permissions:
+      contents: read # checkout
+      id-token: write # AWS OIDC for the runner cache
+      pull-requests: write # post the Helm template diff comment
+    # Internal reusable workflow: build-actions is org-owned and branch-protected.
+    uses: riskalyze/build-actions/.github/workflows/lint.yml@v4
+    with:
+      runner: runs-on=${{ github.run_id }}/runner=2cpu-linux-arm64/extras=s3-cache
+      # No Helm chart in this repo.
+      lint-helm: false
